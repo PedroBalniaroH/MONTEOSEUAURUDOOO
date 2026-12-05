@@ -160,12 +160,12 @@ td.win{animation:wn .6s calc(var(--d) + .35s) both}
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-const RAW=`Pamonha|CM|60|Nagi|68|71|69|47|68
-MDR|CF|96|NEL Isagi|98|86|93|84|78
-Ujota|CF|63|Barou|83|77|74|67|40
+const RAW=`Pamonha|CM|60|Nagi|68|71|69|47|80
+MDR|CF|96|NEL Isagi|98|88|93|84|79
+Ujota|CF|68|Barou|88|79|82|67|40
 Yamada|LW/RW|92|Sae|89|93|97|89|77
 Ant|LW/RW|78|NEL Isagi|80|80|90|73|62
-Grqnol|LW/RW|68|NEL Isagi|82|73|70|60|62
+Granola|LW/RW|68|NEL Isagi|82|73|70|60|62
 Dino|LW/RW|42|Rin|65|60|53|60|10
 Gui|CM|60|Shidou|65|55|50|65|45
 Hieii|LW/RW|80|Chigiri|89|82|80|75|80
@@ -174,20 +174,20 @@ Migalhas|CM|74|NEL Isagi|74|75|70|60|60
 Mael|CM|70|Kaiser|65|55|55|60|40
 Santos|CM|63|Don Lorenzo|82|74|65|62|80
 Shin|CF|70|Nagi|89|80|80|65|50
-Sniper|CM|65|Don Lorenzo|60|65|65|65|65
+Sniper|CM|68|Don Lorenzo|60|75|90|65|69
 Yuna|LW/RW|54|Shidou|87|63|57|60|62
 Lekk|LW/RW|59|Barou|65|69|65|55|20
 Mori|LW/RW|70|Yukimiya|80|74|72|57|40
 Gomu|CF|55|Barou|76|67|70|62|40
 David|CF|79|Chigiri|95|78|70|95|74
-Dekatinho|LW/RW|80|Otoya|96|84|85|76|76
+Dekatinho|LW/RW|80|Otoya|96|84|89|76|80
 Diego|CF|76|Rin|80|83|78|67|50
 Void|LW/RW|78|Bachira|90|85|87|86|70
 Mikael|CF|87|Kaiser|90|85|93|95|88
-Karambolas|CM|80|NEL Isagi|86|79|74|60|76
+Karambolas|CM|80|NEL Isagi|89|79|82|60|82
 Muhammed|CF|70|Barou|78|73|67|58|43
-Flame|CF|75|Barou|89|65|73|70|72
-Meiriks|CM|77|Aiku|80|72|65|72|83
+Flame|CF|83|Barou|90|74|77|70|60
+Meiriks|CM|68|Aiku|80|72|65|64|76
 Vortex|LW/RW|60|Hiori|69|55|68|60|70
 Gomu Hipotético|CF|99|Barou|99|99|99|99|99|f
 Theo|LW/RW|76|Yukimiya|85|80|83|65|30|s
@@ -200,7 +200,7 @@ const META={"Kaiser":98,"Sae":95,"Nagi":92,"Rin":85,"Don Lorenzo":85,"Shidou":80
 const POSRANK={"CF":3,"LW/RW":2,"CM":1};
 const CH=RAW.split("\n").map(l=>{const p=l.split("|");return{n:p[0],pos:p[1],qi:+p[2],main:p[3],mast:+p[4],posse:+p[5],drib:+p[6],hit:+p[7],def:+p[8],r:p[9]||"c"}});
 const TOPICS=["Posição","QI em Campo","Main + Maestria","Posse de Bola","Dribles","Hitbox","Defesa"],N=7;
-const mainScore=c=>c.mast===0?0:Math.round(c.mast*.6+(META[c.main]||60)*.4);
+const mainScore=c=>c.mast;
 const val=(ci,t)=>{const c=CH[ci];return[POSRANK[c.pos],c.qi,mainScore(c),c.posse,c.drib,c.hit,c.def][t]};
 const lab=(ci,t)=>{const c=CH[ci];return t===0?c.pos:t===2?c.main+" · "+mainScore(c):String(val(ci,t))};
 // 30 molduras: [nome, preço, tipo, cor1, cor2]
@@ -228,11 +228,14 @@ const okPhoto=s=>typeof s==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+
 function av(p,s){const f=FR[p.frame];const ph=okPhoto(p.photo);
  return `<div class="av ${f?f[2]:""}" style="--s:${s}px;${f?`--c1:${f[3]};--c2:${f[4]||f[3]}`:""}"><div class="in" ${ph?`style="background-image:url(${ph})"`:""}>${ph?"":esc((p.name||"?")[0].toUpperCase())}</div></div>`}
 // ===== perfil local =====
-let P=null;try{P=JSON.parse(localStorage.getItem("bllk2"))}catch(e){}
-const save=()=>{try{localStorage.setItem("bllk2",JSON.stringify(P))}catch(e){}};
-if(P)P=Object.assign(mkP(P.name),P);
+let P=null;
+for(const k of["bllk2","bllk2_bak"]){try{const x=JSON.parse(localStorage.getItem(k));if(x&&typeof x.name==="string"){P=x;break}}catch(e){}}
+const save=()=>{try{const j=JSON.stringify(P);localStorage.setItem("bllk2",j);localStorage.setItem("bllk2_bak",j)}catch(e){}};
+function fixP(){P=Object.assign(mkP(P.name),P);["owned","oT","oM","oI","friends","fin","fout"].forEach(k=>{if(!Array.isArray(P[k]))P[k]=[]});if(typeof P.bal!=="number")P.bal=0;if(typeof P.wins!=="number")P.wins=0}
+if(P){fixP();save()}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 // ===== estado =====
-let peer,conn,code,S=null,V=null,cache={},msg="",sel=null,lastCnt=-1,paid=false,reward=0,cfg={mode:"c",n:2,size:8,bots:true};
+let peer,conn,code,S=null,V=null,cache={},msg="",sel=null,lastCnt=-1,paid=false,reward=0,cfg={mode:"c",n:2,size:8,bots:true,sub:"n"};
 const conns={};let myId=0;
 function slash(){const s=$("sl");s.classList.remove("go");void s.offsetWidth;s.classList.add("go")}
 function reset(m){
@@ -248,9 +251,9 @@ let mlog=[],gLog=[],ctab="g",copen=false,unread=0,lastSend=0,pres={u:[],r:[]},hb
 const sentFq=new Set(),invd=new Set();
 function genSeq(n){const pool={c:[],s:[],f:[]};CH.forEach((c,i)=>pool[c.r].push(i));const o=[];
  while(o.length<n){const x=Math.random();let t=x<.01?"f":x<.05?"s":"c";if(!pool[t].length)t="c";o.push(pool[t].splice(Math.random()*pool[t].length|0,1)[0])}return o}
-const mk=(id,d,team,conn)=>({id,name:String(d.name).slice(0,16),photo:okPhoto(d.photo),frame:FR[d.frame]?d.frame|0:-1,ti:FT[d.ti]?d.ti|0:-1,mv:MV[d.mv]?d.mv|0:-1,team,conn,seen:Date.now()});
+const mk=(id,d,team,conn)=>({id,uid:String(d.uid||"").slice(0,8),name:String(d.name).slice(0,16),photo:okPhoto(d.photo),frame:FR[d.frame]?d.frame|0:-1,ti:FT[d.ti]?d.ti|0:-1,mv:MV[d.mv]?d.mv|0:-1,team,conn,seen:Date.now()});
 function hostGame(){
- S={ph:"lobby",mode:cfg.mode,cap:cfg.n,size:cfg.size,bots:cfg.bots,players:[mk(0,P,"A",null)],spec:[],seq:{},picks:{},cnt:{},quota:{},board:{A:{},B:{}},next:1};
+ S={ph:"lobby",mode:cfg.mode,cap:cfg.n,size:cfg.size,bots:cfg.bots,sub:cfg.mode==="c"?cfg.sub:"n",banned:[],players:[mk(0,P,"A",null)],spec:[],seq:{},picks:{},cnt:{},quota:{},board:{A:{},B:{}},next:1};
  code=Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.random()*24|0]).join("");
  try{peer=new Peer("bllk2-"+code)}catch(e){return reset("Não foi possível carregar a conexão (sem internet?).")}
  peer.on("open",()=>{myId=0;push()});
@@ -266,6 +269,7 @@ function hmsg(c,d){
  if(d.t==="spec"){if(S.spec.length<12&&!S.spec.includes(c)){S.spec.push(c);c.send({t:"v",v:specView()})}else c.send({t:"full"});return}
  const p=S.players.find(q=>q.conn===c&&!q.left);
  if(d.t==="hello"&&!p){
+  if(d.uid&&S.banned.includes(String(d.uid).slice(0,8))){c.send({t:"kicked"});setTimeout(()=>c.close(),300);return}
   if(S.ph!=="lobby"||S.players.length>=capTot()){c.send({t:"full"});setTimeout(()=>c.close(),300);return}
   const nA=S.players.filter(q=>q.team==="A").length,nB=S.players.length-nA;
   S.players.push(mk(S.next++,d,S.mode==="t"?(nA<=nB?"A":"B"):"A",c));return push();
@@ -280,6 +284,10 @@ function hchat(p,x){const text=String(x).trim().slice(0,200);if(!text)return;con
  S.players.forEach(q=>q.conn&&q.conn.open&&!q.left&&q.conn.send({t:"cm",m}));updChat(m)}
 function swTeam(id){const p=S.players.find(q=>q.id===id);if(!p||S.mode!=="t"||S.ph!=="lobby")return;
  const t=p.team==="A"?"B":"A";if(S.players.filter(q=>q.team===t).length<S.cap){p.team=t;push()}}
+function kick(id){
+ if(!S)return;const p=S.players.find(q=>q.id===id&&q.id!==0&&!q.left);if(!p)return;
+ if(p.uid)S.banned.push(p.uid);const c=p.conn;try{c&&c.open&&c.send({t:"kicked"})}catch(e){}
+ setTimeout(()=>drop(c),250)}
 function drop(c){
  if(!S)return;
  const si=S.spec.indexOf(c);if(si>=0){S.spec.splice(si,1);return}
@@ -368,13 +376,13 @@ function cupView(me){
 const plist=()=>S.players.map(q=>({id:q.id,left:q.left?1:0,name:q.name+(q.left?" (saiu)":""),frame:q.frame,ti:q.ti,mv:q.mv,team:q.team,cnt:S.cnt[q.id]||0,q:S.quota[q.id]||0,photo:q.photo}));
 function view(me){
  if(S.ph==="cup"||S.ph==="cupend")return cupView(me);
- const t=S.mode==="t",v={ph:S.ph,mode:S.mode,cap:S.cap,size:S.size,bots:S.bots,me:me.id,pl:plist()};
+ const t=S.mode==="t",v={ph:S.ph,mode:S.mode,cap:S.cap,size:S.size,bots:S.bots,sub:S.sub,me:me.id,pl:plist()};
  if(S.ph!=="lobby"){v.cur=S.cnt[me.id]<S.quota[me.id]?S.seq[me.id][S.cnt[me.id]]:null;
   if(t){v.board=S.board[me.team];v.oc=Object.keys(S.board[me.team==="A"?"B":"A"]).length}else v.mine=S.picks[me.id]}
  if(S.ph==="end"){if(t)v.boards=S.board;else v.picks=S.picks}
  return v}
 function specView(){
- const v={spec:1,ph:S.ph,mode:S.mode,cap:S.cap,size:S.size,bots:S.bots,me:-1,pl:plist()};
+ const v={spec:1,ph:S.ph,mode:S.mode,cap:S.cap,size:S.size,bots:S.bots,sub:S.sub,me:-1,pl:plist()};
  if(S.ph==="cup"||S.ph==="cupend"){v.ph=S.ph==="cupend"?"cupend":"wait";v.cup=cupInfo();v.pl=[];v.mode="c";
   if(S.ph==="cupend"){v.champ=S.ent[S.champ].name;v.champId=S.champ}}
  else if(S.ph==="end"){if(S.mode==="t")v.boards=S.board;else v.picks=S.picks}
@@ -389,12 +397,13 @@ function joinGame(c,spec){
  code=c;try{peer=new Peer()}catch(e){return reset("Não foi possível carregar a conexão (sem internet?).")}
  setTimeout(()=>{if(!V&&peer&&code===c&&curKey!=="x")reset("Não foi possível entrar na sala.")},15000);
  peer.on("open",()=>{conn=peer.connect("bllk2-"+code,{reliable:true});
-  conn.on("open",()=>{lastHb=Date.now();conn.send(spec?{t:"spec"}:{t:"hello",name:P.name,photo:P.photo,frame:P.frame,ti:P.ti,mv:P.mv});
+  conn.on("open",()=>{lastHb=Date.now();conn.send(spec?{t:"spec"}:{t:"hello",uid:P.uid,name:P.name,photo:P.photo,frame:P.frame,ti:P.ti,mv:P.mv});
    hbi=setInterval(()=>{if(conn&&conn.open)conn.send({t:"ping"});if(Date.now()-lastHb>12000)reset("Conexão com o anfitrião perdida.")},3000)});
   conn.on("data",d=>{lastHb=Date.now();
    if(d.t==="v")onView(d.v);
    if(d.t==="cm"){mlog.push(d.m);updChat(d.m)}
    if(d.t==="full")reset("Sala cheia ou partida já iniciada.");
+   if(d.t==="kicked")reset("Você foi expulso da sala.");
    if(d.t==="end")reset("O anfitrião encerrou a sala.")});
   conn.on("close",()=>{if(peer)reset("A sala foi encerrada.")})});
  peer.on("error",e=>reset(e.type==="peer-unavailable"?"Sala não encontrada.":"Erro de conexão: "+e.type));
@@ -419,7 +428,7 @@ function calc(v){
   for(let i=0;i<4;i++){const a=ov(v.boards.A[i].ci),b=ov(v.boards.B[i].ci),m=Math.max(a,b);if(a===m){pts.A++;tw["A"+i]=1}if(b===m){pts.B++;tw["B"+i]=1}}
   return{pts,tw}}
  const pts={},tw={};v.pl.forEach(p=>pts[p.id]=0);
- TOPICS.forEach((_,t)=>{const vs=v.pl.map(p=>val(v.picks[p.id][t],t)),mx=Math.max(...vs);v.pl.forEach((p,k)=>{if(vs[k]===mx){pts[p.id]++;tw[p.id+"_"+t]=1}})});
+ TOPICS.forEach((_,t)=>{const vs=v.pl.map(p=>val(v.picks[p.id][t],t)),mx=v.sub==="d"?Math.min(...vs):Math.max(...vs);v.pl.forEach((p,k)=>{if(vs[k]===mx){pts[p.id]++;tw[p.id+"_"+t]=1}})});
  return{pts,tw}}
 function winners(v,r){
  if(v.mode==="c"){const mx=Math.max(...Object.values(r.pts)),w=v.pl.filter(p=>r.pts[p.id]===mx);return w.length===1?[w[0].id]:[]}
@@ -459,11 +468,13 @@ function create(){
  const ds={c:"Todos contra todos. Cada jogador sorteia 7 personagens e os encaixa nos tópicos.",t:"Cada time tem 4 posições (CF, CM, LW, RW) e um goleiro bot. Os jogadores do time sorteiam personagens e os encaixam nas posições. Cada posição é comparada com a do rival pela média dos status.",k:"Mata-mata no estilo Clássico: cada confronto é 1v1 nos 7 tópicos e o vencedor avança até a final."};
  scr("create",`<div class="row sp"><h1 style="font-size:2rem">Criar sala</h1><button class="g" id="bk">Voltar</button></div>
  <div class="card"><h2>Modo</h2><div class="seg">${[["c","Clássico"],["t","Times"],["k","Copa Blue Lock"]].map(x=>`<button data-m="${x[0]}" class="${m===x[0]?"on":""}">${x[1]}</button>`).join("")}</div><p class="mu">${ds[m]}</p></div>
+ ${m==="c"?`<div class="card"><h2>Submodo</h2><div class="seg"><button data-sb="n" class="${cfg.sub==="n"?"on":""}">Normal</button><button data-sb="d" class="${cfg.sub==="d"?"on":""}">Brasileirão - Série D</button></div><p class="mu">${cfg.sub==="d"?"Modo inverso: vence cada tópico quem encaixar o PIOR personagem.":"Vence cada tópico quem encaixar o melhor personagem."}</p></div>`:""}
  <div class="card"><h2>${m==="c"?"Número de jogadores":m==="t"?"Jogadores por time":"Fase inicial"}</h2><div class="seg">${opts.map(n=>`<button data-n="${n}" class="${cur===n?"on":""}">${lb(n)}</button>`).join("")}</div></div>
  ${m==="k"?`<div class="card"><h2>Vagas vazias</h2><div class="seg"><button data-b="1" class="${cfg.bots?"on":""}">Completar com IA</button><button data-b="0" class="${cfg.bots?"":"on"}">Só jogadores</button></div></div>`:""}
  <button id="go">Criar sala</button>`);
  app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.m;cfg.n=cfg.mode==="c"?2:1;show()});
  app.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{if(m==="k")cfg.size=+b.dataset.n;else cfg.n=+b.dataset.n;show()});
+ app.querySelectorAll("[data-sb]").forEach(b=>b.onclick=()=>{cfg.sub=b.dataset.sb;show()});
  app.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{cfg.bots=b.dataset.b==="1";show()});
  $("bk").onclick=()=>go("home");$("go").onclick=hostGame;
 }
@@ -471,18 +482,19 @@ function lobby(){
  const isH=myId===0,t=V.mode==="t",k=V.mode==="k",cap=t?V.cap*2:k?(V.bots?Math.min(V.size,8):V.size):V.cap;
  const A=V.pl.filter(p=>p.team==="A").length,B=V.pl.length-A;
  const ready=t?(A===B&&A>0):k?(V.bots?V.pl.length>=1:V.pl.length===V.size):V.pl.length>=2;
- const row=p=>`<div class="pl" style="margin:8px 0">${av(p,40)}<div><b>${esc(p.name)}${p.id===myId?" (você)":""}</b>${tt(p)}</div></div>`;
+ const row=p=>`<div class="pl" style="margin:8px 0">${av(p,40)}<div><b>${esc(p.name)}${p.id===myId?" (você)":""}</b>${tt(p)}</div>${isH&&p.id!==myId?`<button class="g" data-k="${p.id}" style="padding:4px 10px;margin-left:auto">Expulsar</button>`:""}</div>`;
  const list=t?`<div class="row" style="align-items:flex-start;gap:20px"><div style="flex:1"><h2 class="tA">Time A</h2>${V.pl.filter(p=>p.team==="A").map(row).join("")}<div class="mu">GK · Bot</div></div><div style="flex:1"><h2 class="tB">Time B</h2>${V.pl.filter(p=>p.team==="B").map(row).join("")}<div class="mu">GK · Bot</div></div></div><button class="g" id="sw" style="margin-top:12px">Trocar de time</button>`:V.pl.map(row).join("");
  const onl=pres.u.filter(u=>u.uid!==P.uid),fr=onl.filter(u=>P.friends.some(f=>f.uid===u.uid)),all=[...fr,...onl.filter(u=>!fr.includes(u))];
  const inv=isH?`<div class="card"><h2>Convidar jogador online</h2>${all.map(u=>`<div class="row sp" style="margin:6px 0"><span>${esc(u.name)}${fr.includes(u)?" ★":""}</span><button class="g" data-iv="${u.uid}">${invd.has(u.uid)?"Convidado ✓":"Convidar"}</button></div>`).join("")||'<div class="mu">Ninguém online agora.</div>'}</div>`:"";
  const need=k?(V.bots?"Basta 1 jogador; as vagas restantes serão preenchidas por IA.":"Sem IA, são necessários "+V.size+" jogadores."):t?"Os dois times precisam ter o mesmo número de jogadores.":"São necessários pelo menos 2 jogadores.";
- scr("lobby",`<div class="eye">${t?"Times · "+V.cap+"v"+V.cap:k?"Copa Blue Lock · "+({4:"Semifinais",8:"Quartas",16:"Oitavas",32:"16 avos"})[V.size]:"Clássico · até "+V.cap+" jogadores"}</div><h1 style="font-size:2rem">Sala</h1>
+ scr("lobby",`<div class="eye">${t?"Times · "+V.cap+"v"+V.cap:k?"Copa Blue Lock · "+({4:"Semifinais",8:"Quartas",16:"Oitavas",32:"16 avos"})[V.size]:"Clássico"+(V.sub==="d"?" · Brasileirão - Série D":"")+" · até "+V.cap+" jogadores"}</div><h1 style="font-size:2rem">Sala</h1>
  <div class="card"><div class="mu" style="text-align:center">Código para os amigos entrarem</div><div class="code">${esc(code||"")}</div></div>
  <div class="card"><h2>Jogadores (${V.pl.length}/${cap})</h2>${list}</div>${inv}
  <div class="row">${isH?`<button id="st" ${ready?"":"disabled"}>Começar</button>`:`<span class="mu">Aguardando o anfitrião começar…</span>`}<button class="g" id="lv">Sair</button></div>
  ${isH&&!ready?`<p class="mu">${need}</p>`:""}`);
  if($("sw"))$("sw").onclick=()=>isH?swTeam(0):conn.send({t:"team"});
  if($("st"))$("st").onclick=startGame;
+ app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>kick(+b.dataset.k));
  app.querySelectorAll("[data-iv]").forEach(b=>b.onclick=()=>{invd.add(b.dataset.iv);gsend({t:"dm",to:b.dataset.iv,m:{k:"inv",code}});show()});
  $("lv").onclick=()=>reset();
 }
@@ -490,7 +502,7 @@ const rcls=ci=>CH[ci].r==="s"?"rs":CH[ci].r==="f"?"rf":"";
 function play(){
  const t=V.mode==="t",cur=V.cur,rar=cur!==null?CH[cur].r:"c",me=V.pl.find(p=>p.id===myId),cnt=me.cnt,landed=lastCnt===cnt;
  if(t&&sel!==null&&V.board[sel])sel=null;
- const head=V.pl.map(p=>`<div class="pl">${av(p,38)}<div><b class="${t?"t"+p.team:""}">${esc(p.name)}</b>${tt(p)}<div class="dots">${Array.from({length:p.q},(_,i)=>`<i class="${i<p.cnt?"f":""}"></i>`).join("")}</div></div></div>`).join("");
+ const head=V.pl.map(p=>`<div class="pl">${av(p,38)}<div><b class="${t?"t"+p.team:""}">${esc(p.name)}</b>${tt(p)}<div class="dots">${Array.from({length:p.q},(_,i)=>`<i class="${i<p.cnt?"f":""}"></i>`).join("")}</div>${myId===0&&p.id>0&&!/\(saiu\)$/.test(p.name)?`<button class="g" data-k="${p.id}" style="padding:2px 8px;font-size:.75rem">Expulsar</button>`:""}</div></div>`).join("");
  const rc=landed&&rar!=="c"?(rar==="s"?" secret":" founder"):"";
  const body=cur!==null?`<div class="roll${rc}" id="rl"><div class="pl" style="justify-content:center;margin-bottom:6px">${av(me,34)}<span class="mu">${esc(me.name)} · sorteio ${cnt+1} de ${me.q}</span></div><div class="nm" id="nm">${esc(CH[cur].n)}</div><div class="tag${rc?" on":""}" id="tg">${rc?(rar==="f"?"FUNDADOR":"SECRETO"):""}</div></div>`:`<div class="card">Você encaixou todos. Aguardando os outros jogadores…</div>`;
  const free=(i,tp)=>`<div class="slot${sel===i?" sel":""}" data-i="${i}"><span>${tp}</span><span class="mu">${cur!==null?"Encaixar aqui":"—"}</span></div>`;
@@ -498,10 +510,11 @@ function play(){
  let slots;
  if(!t)slots=TOPICS.map((tp,i)=>{const m=V.mine[i];return m!==undefined?`<div class="slot done"><span>${tp}</span><span>${nmh(m)} <small>${esc(lab(m,i))}</small></span></div>`:free(i,tp)}).join("");
  else slots=PT.map((tp,i)=>{const b=V.board[i];if(b){const p=V.pl.find(q=>q.id===b.by);return`<div class="slot done"><span>${tp}</span><span>${nmh(b.ci)} <small>OVR ${ov(b.ci)} · ${esc(p?p.name:"")}</small></span></div>`}return free(i,tp)}).join("")+`<div class="slot done"><span>GK</span><span class="mu">Bot · fora da pontuação</span></div>`;
- scr("play",`${V.cup?`<div class="eye">Copa Blue Lock · ${esc(V.cup.rn)}</div>`:""}<div class="row" style="gap:18px;margin-bottom:6px">${head}</div>${t?`<div class="mu">Seu time (${Object.keys(V.board).length}/4 posições) · rival: ${V.oc}/4</div>`:""}${body}
+ scr("play",`${V.cup?`<div class="eye">Copa Blue Lock · ${esc(V.cup.rn)}</div>`:""}${V.sub==="d"?`<div class="eye" style="color:var(--tb)">Brasileirão - Série D · encaixe o PIOR personagem</div>`:""}<div class="row" style="gap:18px;margin-bottom:6px">${head}</div>${t?`<div class="mu">Seu time (${Object.keys(V.board).length}/4 posições) · rival: ${V.oc}/4</div>`:""}${body}
  <div style="margin:12px 0">${slots}</div>${cur!==null?`<button id="ok" ${sel===null?"disabled":""}>Confirmar</button>`:""}`);
  app.querySelectorAll(".slot[data-i]").forEach(e=>{if(cur!==null)e.onclick=()=>{sel=+e.dataset.i;play()}});
  if($("ok"))$("ok").onclick=()=>{const i=sel;sel=null;myId===0?apply(0,i):conn.send({t:"place",i})};
+ app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>kick(+b.dataset.k));
  if(cur!==null&&!landed){lastCnt=cnt;spin(CH[cur].n,rar)}
 }
 function flash(k){const f=$("fx");f.className="";void f.offsetWidth;f.className=k==="f"?"founder":"secret"}
@@ -546,7 +559,7 @@ function end(){
   sub=`<div class="mu" style="text-align:center;margin-top:6px">${cup?(V.adv?"Você avança para a próxima fase!":"Você foi eliminado."):V.pl.map(p=>esc(p.name)+" "+r.pts[p.id]).join(" · ")}</div>`;
  }
  const fd=(TN*D+.6).toFixed(2),wp=cup?V.pl.find(p=>p.id===V.winId):V.pl.find(p=>p.id===w[0]);
- scr("end",`<div class="eye">${cup?"Copa Blue Lock · "+esc(V.cup.rn):"Resultado"}</div><h1 style="font-size:2rem">Revelação</h1>
+ scr("end",`<div class="eye">${cup?"Copa Blue Lock · "+esc(V.cup.rn):"Resultado"+(V.sub==="d"?" · Série D (vence o pior)":"")}</div><h1 style="font-size:2rem">Revelação</h1>
  <div class="card tw"><table>${table}</table></div>
  <div class="card fin" style="--d:${fd}s"><div class="num">${big}</div><div class="big" style="text-align:center;font-size:1.6rem;color:var(--ok)">${verdict}</div>${sub}
  ${reward?`<p style="text-align:center;color:var(--ok)">${reward===5?"+ R$ 5 pelo empate":"+ R$ "+reward+" na sua conta"}</p>`:""}</div>
@@ -603,6 +616,9 @@ function friends(){
 }
 function photoIn(cb){const f=document.createElement("input");f.type="file";f.accept="image/*";
  f.onchange=()=>{const file=f.files[0];if(!file)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const s=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);cb(c.toDataURL("image/jpeg",.8))};im.src=URL.createObjectURL(file)};f.click()}
+function exportP(){const b=new Blob([JSON.stringify(P)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="blue-lock-perfil-"+P.name+".json";a.click()}
+function importP(){const f=document.createElement("input");f.type="file";f.accept=".json,application/json";
+ f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x||typeof x.name!=="string")throw 0;P=x;fixP();save();applyTheme();gsend({t:"hi",uid:P.uid,name:P.name});toast("Perfil importado");show()}catch(e){toast("Arquivo inválido")}};r.readAsText(f.files[0])};f.click()}
 function setup(){
  scr("setup",`<div class="eye">Blue Lock · Powerscaling</div><h1>Crie seu<br><em>perfil</em></h1>
  <div class="card"><h2>Nome</h2><input id="n" maxlength="16" placeholder="Seu nome de jogador"><p class="mu">O perfil fica salvo neste aparelho. Vitórias rendem R$ 15 de moeda do jogo (fictícia), empates R$ 5, para comprar molduras, temas, animações de MVP e títulos.</p><button id="ok">Criar perfil</button></div>`);
@@ -619,12 +635,13 @@ function profile(){
  scr("profile",`<div class="row sp"><h1 style="font-size:2rem">Perfil</h1><button class="g" id="bk">Voltar</button></div>
  <div class="card row">${av(P,84)}<div style="flex:1;min-width:180px"><input id="n" maxlength="16" value="${esc(P.name)}"><div class="row" style="margin-top:8px"><button class="g" id="ph">Trocar foto</button><button id="sv">Salvar nome</button></div></div></div>
  <div class="card row sp"><div><h2>Saldo</h2><div class="big" style="font-size:2rem">R$ ${P.bal}</div></div><div><h2>Vitórias</h2><div class="big" style="font-size:2rem">${P.wins}</div></div><div><h2>Código de amigo</h2><div class="big" style="font-size:1.4rem">${esc(P.uid)}</div></div></div>
+ <div class="card"><h2>Backup do perfil</h2><p class="mu">O perfil fica salvo neste navegador. Exporte um arquivo de backup para guardar ou levar para outro aparelho ou endereço.</p><div class="row"><button class="g" id="ex">Exportar backup</button><button class="g" id="im">Importar backup</button></div></div>
  <div class="seg" style="margin-top:18px">${Object.keys(CATS).map(k=>`<button data-s="${k}" class="${stab===k?"on":""}">${CATS[k][0]}</button>`).join("")}</div>
  <div class="fr" style="margin-top:12px">${L.map((f,i)=>{const own=P[C[2]].includes(i),eq=P[C[3]]===i;
   return`<div class="card">${prev(stab,i)}<div style="margin-top:6px;font-size:.85rem">${stab==="i"?"":esc(f[0])}</div><button data-f="${i}" class="${eq?"g":""}" ${!own&&P.bal<f[1]?"disabled":""}>${eq?"Equipado":own?"Equipar":"R$ "+f[1]}</button></div>`}).join("")}</div>`);
  $("bk").onclick=()=>go("home");
  $("sv").onclick=()=>{const n=$("n").value.trim();if(n){P.name=n;save();gsend({t:"hi",uid:P.uid,name:n});show()}};
- $("ph").onclick=()=>photoIn(d=>{P.photo=d;save();show()});
+ $("ph").onclick=()=>photoIn(d=>{P.photo=d;save();show()});$("ex").onclick=exportP;$("im").onclick=importP;
  app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{stab=b.dataset.s;show()});
  app.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>mvp({id:-1,name:P.name,photo:P.photo,frame:P.frame,ti:P.ti,mv:+b.dataset.pv}));
  app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const i=+b.dataset.f,o=P[C[2]];
